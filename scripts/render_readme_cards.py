@@ -254,7 +254,8 @@ def tile(name, label, color, on, num, word, blurb, delay, pos):
 def activity(data):
     h = 340
     monthly = data["monthly"][-12:]
-    best = max(monthly[:-1] or monthly, key=lambda m: m["total"])
+    # The current month counts too: it sets the scale (and turns blue) as soon as it leads.
+    best = max(monthly, key=lambda m: m["total"])
     top = max(best["total"], 1)
     x0, x1, base, maxh, gap = 40, 600, 292, 140, 10
     bw = (x1 - x0 - gap * (len(monthly) - 1)) / len(monthly)
@@ -272,11 +273,10 @@ def activity(data):
             f'<text class="f" style="animation-delay:{2.2 + i * 0.07:.2f}s" x="{x + bw / 2:.1f}" y="{base + 22}" '
             f'text-anchor="middle" font-family="{MONO}" font-size="11" fill="{MUTED}">{label}</text>'
         )
-        if is_best and m["total"] > 0:
-            bars.append(
-                f'<text class="p" style="animation-delay:3.2s" x="{x + bw / 2:.1f}" y="{base - bh - 10}" '
-                f'text-anchor="middle" font-family="{MONO}" font-size="11" fill="{TECH}">{m["total"]:,}</text>'
-            )
+        bars.append(
+            f'<text class="p" style="animation-delay:{2.7 + i * 0.07:.2f}s" x="{x + bw / 2:.1f}" y="{base - bh - 10}" '
+            f'text-anchor="middle" font-family="{MONO}" font-size="11" fill="{TECH if is_best else MUTED}">{m["total"]:,}</text>'
+        )
     cs = data["current_streak"]["length"]
     ls = data["longest_streak"]["length"]
     streak_note = "current streak, and the longest" if cs >= ls and cs > 0 else f"current streak, longest {ls}"
