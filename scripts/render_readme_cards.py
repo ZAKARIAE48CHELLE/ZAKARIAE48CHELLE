@@ -180,10 +180,11 @@ def hero():
 <text class="r" {d(0.15)} x="44" y="180" font-family="{SERIF}" font-size="106" letter-spacing="-2" fill="{INK}">Zakariae</text>
 <text class="r" {d(0.3)} x="44" y="272" font-family="{SERIF}" font-style="italic" font-size="106" letter-spacing="-2" fill="url(#shine)">Chelle</text>
 <g class="r" {d(0.55)}>
-  {text_lines(48, 318, [
-      "Agentic AI, Multi-Agent Systems (LangGraph) & Sovereign SLMs.",
+  {text_lines(48, 308, [
+      "Agentic AI, Multi-Agent Systems (LangGraph)",
+      "& Sovereign SLMs.",
       "Seeking a 6-Month PFE Internship starting Early 2027."
-  ], 25, f'font-family="{SANS}" font-size="16" fill="{INK_SOFT}"')}
+  ], 24, f'font-family="{SANS}" font-size="16" fill="{INK_SOFT}"')}
 </g>
 <g class="f" {d(0.8)}>
   <text x="48" y="388" font-family="{MONO}" font-size="13" fill="{INK}">zakariae48chelle.github.io</text>
@@ -310,15 +311,15 @@ def activity(data):
 # ---- 4 · repo cards -----------------------------------------------------------
 REPO_W, REPO_H = 880 / 3 - 8, 176
 REPOS = [
-    ("LocalOps-AI", "Sovereign SLM for incident triage: QLoRA 4-bit, 99.1% severity precision, FastAPI & Prometheus.", "Python", TECH),
-    ("AuraMarket", "Autonomous multi-agent marketplace: dynamic negotiation, fuzzy trust scoring & Airflow DAGs.", "TypeScript", STUDIO),
+    ("LocalOps-AI", "Sovereign SLM for incident triage: QLoRA 4-bit, 99.1% severity accuracy, FastAPI & Prometheus.", "Python", TECH),
+    ("SentimentAI", "Customer reviews classified in English, French & Darija: XLM-RoBERTa, FastAPI & MLflow.", "Python", STUDIO),
     ("AutoML-GenAI", "End-to-End AutoML & Deep Learning lifecycle automated with GenAI agents & MLflow.", "Python", LEARN),
 ]
 
 
 def repo_card(i, name, desc, lang, color, stars):
     delay = 4.6 + i * 0.12
-    meta = f"{lang}  ·  ★ {stars}" if stars else f"{lang}  ·  live"
+    meta = f"{lang}  ·  ★ {stars}" if stars else lang
     body = f"""
 <rect width="{REPO_W}" height="{REPO_H}" rx="14" fill="{PAPER}"/>
 <g class="r" {d(delay)}>
@@ -375,7 +376,7 @@ def heatmap(data):
         f'<text x="{gx + col * step}" y="{gy + 7 * step + 16}" font-family="{MONO}" font-size="11" fill="{MUTED}">{m}</text>'
         for col, m in months if col < ncols - 12
     )
-    legend_x = right - len(BLUE) * 14
+    legend_x = right - len(BLUE) * 14 - 28  # room for "more" inside the margin
     legend = "".join(
         f'<rect x="{legend_x + i * 14}" y="{gy + 7 * step + 6}" width="11" height="11" rx="2.5" fill="{c}"/>'
         for i, c in enumerate(BLUE)
@@ -400,8 +401,8 @@ if __name__ == "__main__":
     hero()
     tile("agentic", "AGENTIC AI", TECH, "#ffffff", "99.1%", "accuracy",
          "Fine-tuning QLoRA 4-bit, LangGraph multi-agent systems and deterministic RAG.", 3.1, 0)
-    tile("mlops", "MLOPS & DATA", STUDIO, "#ffffff", "0.99s", "latency",
-         "FastAPI microservices, Prometheus telemetry, Airflow DAGs, Kafka and Spark.", 3.35, 1)
+    tile("mlops", "MLOPS & DATA", STUDIO, "#ffffff", "1.85M", "payments",
+         "Real-time fraud detection on simulated data with Kafka, Spark, XGBoost and FastAPI.", 3.35, 1)
     tile("pfe", "PFE 2027", LEARN, INK, "6", "months",
          "Open for graduation internship starting early 2027 in Tangier, Casablanca or remote.", 3.6, 2)
     activity(data)

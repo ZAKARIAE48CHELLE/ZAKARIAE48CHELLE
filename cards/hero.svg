@@ -44,7 +44,7 @@
 <text class="r" style="animation-delay:0.15s" x="44" y="180" font-family="'Instrument Serif', Georgia, serif" font-size="106" letter-spacing="-2" fill="#111111">Zakariae</text>
 <text class="r" style="animation-delay:0.30s" x="44" y="272" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="106" letter-spacing="-2" fill="url(#shine)">Chelle</text>
 <g class="r" style="animation-delay:0.55s">
-  <text x="48" y="318" font-family="Geist, system-ui, -apple-system, sans-serif" font-size="16" fill="#3a3a3c">Agentic AI, Multi-Agent Systems (LangGraph) &amp; Sovereign SLMs.</text><text x="48" y="343" font-family="Geist, system-ui, -apple-system, sans-serif" font-size="16" fill="#3a3a3c">Seeking a 6-Month PFE Internship starting Early 2027.</text>
+  <text x="48" y="308" font-family="Geist, system-ui, -apple-system, sans-serif" font-size="16" fill="#3a3a3c">Agentic AI, Multi-Agent Systems (LangGraph)</text><text x="48" y="332" font-family="Geist, system-ui, -apple-system, sans-serif" font-size="16" fill="#3a3a3c">&amp; Sovereign SLMs.</text><text x="48" y="356" font-family="Geist, system-ui, -apple-system, sans-serif" font-size="16" fill="#3a3a3c">Seeking a 6-Month PFE Internship starting Early 2027.</text>
 </g>
 <g class="f" style="animation-delay:0.80s">
   <text x="48" y="388" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" fill="#111111">zakariae48chelle.github.io</text>
