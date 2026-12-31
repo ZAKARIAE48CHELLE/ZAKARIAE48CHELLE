@@ -68,12 +68,13 @@ def pathof(fo,g):
     d.set_close_path_func(lambda c:r.append("Z")); fo.draw_glyph(g,d); return "".join(r)
 def load():
     d=json.load(open(os.path.join(ROOT,"data","contributions.json"),encoding="utf-8"))
-    c=[x["count"] for x in d["days"]]; d["weeks"]=[sum(c[i:i+7]) for i in range(0,len(c),7)]; return d
+    return d
 
 # ---- the portfolio's typefaces and colours
 S=lambda w:font("Geist",wght=w)
 M=lambda w=450:font("GeistMono",wght=w)
-IT=font("SerifItalic"); AR=font("PlexArabic")
+MONTHS="Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
+IT=font("SerifItalic"); AR=font("PlexArabic"); SR=font("SerifRegular")
 T={"dark":dict(bg="#0a0a0b",panel="#121215",p2="#1a1a1f",line="#232327",l2="#3a3a40",tx="#f3f2ee",lead="#d3d2ce",mu="#a0a0a9",ac="#c8f542",ai="#0b1000",at="#c8f542",so="#222a12",data="#6ea8ff",wa="#ff7a59",ws="#33190f",tag="#1e1e22",glow=.17),
    "light":dict(bg="#f4f2ec",panel="#fbfaf6",p2="#ffffff",line="#dfddd5",l2="#c2c0b8",tx="#0e0e10",lead="#2f2f33",mu="#5a5a63",ac="#c8f542",ai="#0b1000",at="#41680a",so="#e6f1c4",data="#2a5fd4",wa="#c43a15",ws="#fae2d9",tag="#eceae3",glow=.22)}
 BASE="@keyframes ping{0%{transform:scale(.5);opacity:.9}100%{transform:scale(1.7);opacity:0}}.ping{transform-box:fill-box;transform-origin:center;animation:ping 2.2s cubic-bezier(0,0,.2,1) infinite}@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}.up{animation:up .6s cubic-bezier(.2,.8,.2,1) both}@keyframes gr{from{transform:scaleX(0)}to{transform:scaleX(1)}}.gr{transform-box:fill-box;transform-origin:left;animation:gr .8s cubic-bezier(.2,.8,.2,1) both}"
@@ -254,17 +255,42 @@ def card(i,th,ph):
     dh=hp if ph else hd;d.add(f'<g transform="translate({fx+fp:.0f} {fy+(fh-dh)/2:.0f})">');fn(d,t,fw-2*fp,dh,ph);d.add("</g>")
     d.b.insert(0,f'<rect x=".5" y=".5" width="{W-1}" height="{H-1:.0f}" rx="20" fill="{t["panel"]}" stroke="{t["line"]}"/>')
     d.save(f'p{i}-{th}{"-phone" if ph else ""}.svg',H+14)
+# The activity card keeps the look it had on the first version of this profile: serif numbers, ink bars, best month in blue.
+A={"light":dict(bg="#f3f3f1",ink="#111111",mu="#6e6e73",rule="#dcdcd7",part="#c9c9c4",dim="#8e8e93",best="#2f55ff"),
+   "dark":dict(bg="#121215",ink="#f3f2ee",mu="#a0a0a9",rule="#2a2a30",part="#4a4a52",dim="#85858e",best="#6b8aff")}
+def runs(d,x,y,size,*parts):
+    for s,f,c in parts: x+=d.text(x,y,s,size,f,c)
+    return x
 def activity(th,ph,data):
-    t=T[th];W=360 if ph else 880;m=20 if ph else 32;n=data["total_contributions"];cs=data["current_streak"]["length"]
-    d=Doc(W,0,f"{n} contributions in the last 12 months, {cs}-day streak. Week by week, updated daily.");d.css=BASE+"@keyframes u{from{transform:scaleY(0)}to{transform:scaleY(1)}}.u{transform-box:fill-box;transform-origin:bottom;animation:u .7s cubic-bezier(.2,.8,.2,1) both}"
-    sz=38 if ph else 46;w=d.text(m,m+(34 if ph else 38),str(n),sz,S(620),t["tx"],ls=-1.4);d.text(m+w+10,m+(34 if ph else 38),"contributions",sz*1.05,IT,t["at"],ls=-.6)
-    cap=f"last 12 months, {cs}-day streak"
-    if ph:d.text(m,m+62,cap,15,M(),t["mu"],ls=-.3)
-    else:d.text(W-m,m+34,cap,15.5,M(),t["mu"],anchor="end")
-    wk=data["weeks"][-52:];mx=max(wk);b=m+(178 if ph else 172);s=(W-2*m)/52
-    for i,v in enumerate(wk):
-        h=3+(v/mx)**.6*(92 if ph else 104);d.add(f'<rect class="u" style="animation-delay:{i*.015:.2f}s" x="{m+i*s:.1f}" y="{b-h:.1f}" width="{s*.7:.1f}" height="{h:.1f}" rx="{1.5 if ph else 3}" fill="{(t["ac"] if th=="dark" else "#8fbf14") if v else t["l2"]}"/>')
-    H=b+m;d.b.insert(0,f'<rect x=".5" y=".5" width="{W-1}" height="{H-1}" rx="20" fill="{t["panel"]}" stroke="{t["line"]}"/>')
+    a=A[th];W=360 if ph else 880;n=data["total_contributions"];cs=data["current_streak"]["length"];ls=data["longest_streak"]["length"]
+    months=data["monthly"][-12:];best=max(months,key=lambda m:m["total"]);top=max(best["total"],1)
+    note="current streak, and the longest" if cs>=ls and cs>0 else f"current streak, longest {ls}"
+    d=Doc(W,0,f"{n:,} contributions in the last 12 months. {cs}-day streak, longest {ls}. {data['active_days']} days with a commit, {data['best_day']['count']} on the busiest day.")
+    d.css=BASE+"@keyframes u{from{transform:scaleY(0)}to{transform:scaleY(1)}}.u{transform-box:fill-box;transform-origin:bottom;animation:u .8s cubic-bezier(.2,.7,.2,1) both}"
+    x0,x1,cap,tit,big,base,maxh,gap=(20,340,36,80,41,262,120,5) if ph else (40,600,58,114,52,292,140,10)
+    H=458 if ph else 340
+    rect(d,0,0,W,H,a["bg"],14)
+    d.text(x0,cap,"THE LAST 12 MONTHS ON GITHUB",12,M(400),a["mu"],ls=1)
+    grp(d,"up",0,lambda:runs(d,x0-2,tit,big,(f"{n:,} ",SR,a["ink"]),("contributions",IT,a["ink"])))
+    bw=(x1-x0-gap*(len(months)-1))/len(months)
+    for i,m in enumerate(months):
+        lead=m is best;h=max(4,round(m["total"]/top*maxh));x=x0+i*(bw+gap)
+        fill=a["best"] if lead else a["part"] if i==len(months)-1 else a["ink"]
+        rect(d,x,base-h,bw,h,fill,4,a=f'class="u" style="animation-delay:{.2+i*.05:.2f}s"')
+        d.text(x+bw/2,base+22,MONTHS[int(m["month"][5:])-1],11,M(400),a["mu"],anchor="middle")
+        grp(d,"up",.6+i*.05,lambda:d.text(x+bw/2,base-h-10,f'{m["total"]:,}',11,M(400),a["best"] if lead else a["mu"],anchor="middle"))
+    side=[([(f"{cs} ",SR,a["ink"]),("day" if cs==1 else "days",IT,a["ink"])],note),
+          ([(str(data["active_days"]),SR,a["ink"]),(f" / {len(data['days'])}",SR,a["dim"])],"days with a commit"),
+          ([(str(data["best_day"]["count"]),SR,a["ink"])],"on the busiest day")]
+    for i,(num,small) in enumerate(side):
+        def row():
+            if ph:
+                y=340+i*48;runs(d,x0,y,34,*num);d.text(x1,y-3,small,14,S(400),a["mu"],anchor="end")
+            else:
+                y=104+i*92;runs(d,650,y,40,*num);d.text(650,y+24,small,13,S(400),a["mu"])
+        grp(d,"up",.5+i*.12,row)
+        if ph: rect(d,x0,302+i*48,x1-x0,1,a["rule"])
+        elif i<2: rect(d,650,148+i*92,190,1,a["rule"])
     d.save(f'activity-{th}{"-phone" if ph else ""}.svg',H+14)
 if __name__=="__main__":
     data=load()
